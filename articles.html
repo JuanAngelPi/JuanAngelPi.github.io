@@ -1,0 +1,68 @@
+<main class="container">
+  <h1>Articles</h1>
+  <p>Stories and data from the world of sports. Most are published on my blog, <a href="https://juanngelprezcrcoles.substack.com/">Swamp Sports</a>.</p>
+
+  <!-- Optional tag filters -->
+  <div class="filters" id="filters"></div>
+
+  <div class="articles-grid" id="articles-grid"></div>
+</main>
+
+<script>
+  // To add a new article, just add one object to this list.
+  const articles = [
+    {
+      title: "Your article title",
+      date: "2025-01-15",
+      summary: "One or two sentences about what the article covers.",
+      tags: ["Sports Analytics", "Football"],
+      image: "Images/article1.jpg",   // optional
+      url: "https://juanngelprezcrcoles.substack.com/p/your-post",
+      language: "ES"
+    }
+    // , { ...next article... }
+  ];
+
+  const grid = document.getElementById("articles-grid");
+  const filters = document.getElementById("filters");
+  let activeTag = "All";
+
+  function render() {
+    const list = articles
+      .filter(a => activeTag === "All" || a.tags.includes(activeTag))
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    grid.innerHTML = list.map(a => `
+      <article class="article-card">
+        ${a.image ? `<img src="${a.image}" alt="${a.title}">` : ""}
+        <div class="article-body">
+          <span class="article-meta">
+            ${new Date(a.date).toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" })}
+            ${a.language ? ` · ${a.language}` : ""}
+          </span>
+          <h3>${a.title}</h3>
+          <p>${a.summary}</p>
+          <div class="tags">${a.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+          <a class="read-more" href="${a.url}" target="_blank" rel="noopener">Read article →</a>
+        </div>
+      </article>
+    `).join("");
+  }
+
+  function renderFilters() {
+    const tags = ["All", ...new Set(articles.flatMap(a => a.tags))];
+    filters.innerHTML = tags.map(t =>
+      `<button class="filter-btn ${t === activeTag ? "active" : ""}" data-tag="${t}">${t}</button>`
+    ).join("");
+    filters.querySelectorAll("button").forEach(b =>
+      b.addEventListener("click", () => {
+        activeTag = b.dataset.tag;
+        renderFilters();
+        render();
+      })
+    );
+  }
+
+  renderFilters();
+  render();
+</script>
