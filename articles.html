@@ -1,68 +1,70 @@
-<main class="container">
-  <h1>Articles</h1>
-  <p>Stories and data from the world of sports. Most are published on my blog, <a href="https://juanngelprezcrcoles.substack.com/">Swamp Sports</a>.</p>
+/* Articles page additions.
+   Everything else (nav, hero, sidebar, .project-section, .project-img)
+   comes from styles.css, so this page looks like Projects. */
 
-  <!-- Optional tag filters -->
-  <div class="filters" id="filters"></div>
+.articles-intro {
+  margin: 0 0 1.5rem;
+}
 
-  <div class="articles-grid" id="articles-grid"></div>
-</main>
+/* Sidebar filters reuse the Projects sidebar list look */
+.filters {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
 
-<script>
-  // To add a new article, just add one object to this list.
-  const articles = [
-    {
-      title: "Your article title",
-      date: "2025-01-15",
-      summary: "One or two sentences about what the article covers.",
-      tags: ["Sports Analytics", "Football"],
-      image: "Images/article1.jpg",   // optional
-      url: "https://juanngelprezcrcoles.substack.com/p/your-post",
-      language: "ES"
-    }
-    // , { ...next article... }
-  ];
+.filters a.active {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 
-  const grid = document.getElementById("articles-grid");
-  const filters = document.getElementById("filters");
-  let activeTag = "All";
+/* Article entries reuse .project-section; just add spacing between them */
+.article-item {
+  margin-bottom: 2.5rem;
+}
 
-  function render() {
-    const list = articles
-      .filter(a => activeTag === "All" || a.tags.includes(activeTag))
-      .sort((a, b) => new Date(b.date) - new Date(a.date));
+.article-item .project-img {
+  max-width: 100%;
+  height: auto;
+}
 
-    grid.innerHTML = list.map(a => `
-      <article class="article-card">
-        ${a.image ? `<img src="${a.image}" alt="${a.title}">` : ""}
-        <div class="article-body">
-          <span class="article-meta">
-            ${new Date(a.date).toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" })}
-            ${a.language ? ` · ${a.language}` : ""}
-          </span>
-          <h3>${a.title}</h3>
-          <p>${a.summary}</p>
-          <div class="tags">${a.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
-          <a class="read-more" href="${a.url}" target="_blank" rel="noopener">Read article →</a>
-        </div>
-      </article>
-    `).join("");
+.article-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.article-lang {
+  padding: 0.05rem 0.45rem;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-size: 0.75rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.tag {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+@media (max-width: 700px) {
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
   }
-
-  function renderFilters() {
-    const tags = ["All", ...new Set(articles.flatMap(a => a.tags))];
-    filters.innerHTML = tags.map(t =>
-      `<button class="filter-btn ${t === activeTag ? "active" : ""}" data-tag="${t}">${t}</button>`
-    ).join("");
-    filters.querySelectorAll("button").forEach(b =>
-      b.addEventListener("click", () => {
-        activeTag = b.dataset.tag;
-        renderFilters();
-        render();
-      })
-    );
-  }
-
-  renderFilters();
-  render();
-</script>
+}
