@@ -1,70 +1,170 @@
-/* Articles page additions.
-   Everything else (nav, hero, sidebar, .project-section, .project-img)
-   comes from styles.css, so this page looks like Projects. */
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Juan Ángel Pérez Córcoles - Articles</title>
 
-.articles-intro {
-  margin: 0 0 1.5rem;
-}
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 
-/* Sidebar filters reuse the Projects sidebar list look */
-.filters {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 
-.filters a.active {
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="styles.css">
 
-/* Article entries reuse .project-section; just add spacing between them */
-.article-item {
-  margin-bottom: 2.5rem;
-}
+  <!-- Only extra rule needed: optional cover image on the featured article -->
+  <style>
+    .art-cover {
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      display: block;
+      border-radius: var(--radius-sm);
+      border: var(--border-w) solid var(--border);
+      margin-bottom: 22px;
+    }
+  </style>
+</head>
+<body>
 
-.article-item .project-img {
-  max-width: 100%;
-  height: auto;
-}
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-brand">Juan Ángel Pérez Córcoles</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="cv.html">CV</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="articles.html" class="active">Articles</a></li>
+    </ul>
+  </nav>
 
-.article-meta {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 0.4rem;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.85rem;
-  opacity: 0.75;
-}
+  <!-- HERO -->
+  <header class="hero fade-in">
+    <h1>Articles</h1>
+    <p class="subtitle">Stories and data from the world of sports</p>
+    <div class="hero-divider"></div>
+  </header>
 
-.article-lang {
-  padding: 0.05rem 0.45rem;
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  font-size: 0.75rem;
-}
+  <!-- MAIN CONTENT -->
+  <main class="main-content fade-in">
 
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0.75rem 0;
-}
+    <p>
+      Stories and data from the world of sports. Most are published on my blog,
+      <a href="https://juanngelprezcrcoles.substack.com/" target="_blank" rel="noopener">Swamp Sports</a>.
+    </p>
 
-.tag {
-  padding: 0.15rem 0.6rem;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  opacity: 0.8;
-}
+    <!-- Tag filters -->
+    <div class="art-filters" id="filters"></div>
 
-@media (max-width: 700px) {
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-  }
-}
+    <!-- Latest article -->
+    <div id="featured"></div>
+
+    <!-- Everything else -->
+    <div class="art-list" id="articles-grid"></div>
+
+    <!-- SOCIALS -->
+    <div class="social-icons">
+      <a href="mailto:juanangel.perezcorcoles@gmail.com" title="Email">
+        <i class="fa-solid fa-envelope"></i>
+      </a>
+      <a href="https://www.linkedin.com/in/juan-%C3%A1ngel-p%C3%A9rez-c%C3%B3rcoles-3a3960251/" target="_blank" title="LinkedIn">
+        <i class="fa-brands fa-linkedin"></i>
+      </a>
+      <a href="https://github.com/JuanAngelPi" target="_blank" title="GitHub">
+        <i class="fa-brands fa-github"></i>
+      </a>
+      <a href="https://bsky.app/profile/juanangelpi.bsky.social" target="_blank" title="Bluesky">
+        <i class="fa-brands fa-bluesky"></i>
+      </a>
+    </div>
+
+  </main>
+
+  <footer>© 2026 Juan Ángel Pérez Córcoles</footer>
+
+  <script>
+    // To add a new article, just add one object to this list.
+    const articles = [
+      {
+        title: "Your article title",
+        date: "2025-01-15",
+        summary: "One or two sentences about what the article covers.",
+        tags: ["Sports Analytics", "Football"],
+        image: "Images/article1.jpg",   // optional (shown on the featured article)
+        url: "https://juanngelprezcrcoles.substack.com/p/your-post",
+        language: "ES"
+      }
+      // , { ...next article... }
+    ];
+
+    const grid = document.getElementById("articles-grid");
+    const featured = document.getElementById("featured");
+    const filters = document.getElementById("filters");
+    let activeTag = "All";
+
+    const fmt = (d, opts) =>
+      new Date(d).toLocaleDateString("en-GB", { ...opts, timeZone: "UTC" });
+
+    function tagsHtml(a) {
+      const items = [...(a.language ? [a.language] : []), ...a.tags];
+      return `<div class="art-tags">${items.map(t => `<span class="art-tag">${t}</span>`).join("")}</div>`;
+    }
+
+    function render() {
+      const list = articles
+        .filter(a => activeTag === "All" || a.tags.includes(activeTag))
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      const [first, ...rest] = list;
+
+      featured.innerHTML = first ? `
+        <a class="art-featured" href="${first.url}" target="_blank" rel="noopener">
+          <span class="art-label">Latest</span>
+          ${first.image ? `<img class="art-cover" src="${first.image}" alt="${first.title}">` : ""}
+          <h3>${first.title}</h3>
+          <p>${first.summary}</p>
+          <p class="art-date-line">${fmt(first.date, { year: "numeric", month: "short", day: "numeric" })}</p>
+          ${tagsHtml(first)}
+        </a>
+      ` : "";
+
+      grid.innerHTML = rest.map(a => `
+        <a class="art-item" href="${a.url}" target="_blank" rel="noopener">
+          <div class="art-date">
+            <span class="art-day">${fmt(a.date, { day: "numeric" })}</span>
+            <span class="art-month">${fmt(a.date, { month: "short", year: "numeric" })}</span>
+          </div>
+          <div>
+            <h3>${a.title}</h3>
+            <p>${a.summary}</p>
+            ${tagsHtml(a)}
+          </div>
+          <span class="art-arrow">→</span>
+        </a>
+      `).join("");
+    }
+
+    function renderFilters() {
+      const tags = ["All", ...new Set(articles.flatMap(a => a.tags))];
+      filters.innerHTML = tags.map(t =>
+        `<button class="art-filter ${t === activeTag ? "active" : ""}" data-tag="${t}">${t}</button>`
+      ).join("");
+      filters.querySelectorAll("button").forEach(b =>
+        b.addEventListener("click", () => {
+          activeTag = b.dataset.tag;
+          renderFilters();
+          render();
+        })
+      );
+    }
+
+    renderFilters();
+    render();
+  </script>
+
+</body>
+</html>
